@@ -11,6 +11,7 @@ A modern car showroom and inventory management system built with Spring Boot and
         Format Validation: Restricts phone inputs to numeric digits only.
         File Persistence: Bookings are automatically appended to a local ./data/test_drives.txt file.
     User Favorites: Multi-to-multi relationship allowing logged-in users to bookmark vehicles.
+    Persistent Favorites: Integrated a centralized Axios interceptor to manage user identity and toggle vehicle bookmarks.
 
 🛠️ Admin Capabilities
     Live Dashboard: Instant statistics on total inventory count and asset valuation.
@@ -21,7 +22,7 @@ A modern car showroom and inventory management system built with Spring Boot and
 Frontend:
 React 18 (Hooks, Router)
 Tailwind CSS (Modern styling)
-Axios (API Communication)
+Axios Interceptors: Centralized API management for error handling and request decoration.
 
 Backend:
 Spring Boot 3
@@ -76,6 +77,10 @@ Plaintext
 [x] H2 File-based persistence
 
 [x] User Login & Many-to-Many Favorite logic
+
+[x] Refactor frontend with centralized Axios instance and interceptors.
+
+[x] Implement vehicle "Favorite" toggle logic on Inventory Page.
 
 [ ] Next: User Profile page to display "My Favorites" list
 
