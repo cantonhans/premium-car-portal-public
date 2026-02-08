@@ -1,91 +1,93 @@
 🏎️ Premium Car Portal - Full Stack Management System
-A modern car showroom and inventory management system built with Spring Boot and React. This project features a sleek UI, real-time inventory tracking, test drive scheduling with file-system persistence, and user favorite functionality.
+A professional-grade car showroom and inventory management ecosystem. This project features a high-end UI, secure role-based access, real-time analytics, and persistent user data.
 
 ✨ Features
 🚗 User Experience
-    Elegant Showroom: Responsive grid layout built with Tailwind CSS featuring "Arbitrary Values" for precision design.
-    Smart Search & Filter: Real-time fuzzy search by brand/model and categorical filtering.
-    Dynamic Detail Pages: High-resolution imagery with technical specifications and price formatting.
-    Test Drive Booking: A robust scheduling system with:
-        Date Validation: Prevents selection of past dates or today.
-        Format Validation: Restricts phone inputs to numeric digits only.
-        File Persistence: Bookings are automatically appended to a local ./data/test_drives.txt file.
-    User Favorites: Multi-to-multi relationship allowing logged-in users to bookmark vehicles.
-    Persistent Favorites: Integrated a centralized Axios interceptor to manage user identity and toggle vehicle bookmarks.
+Elegant Showroom: Responsive grid layout built with Tailwind CSS featuring "Arbitrary Values" for precision design.
+Secure Authentication: Custom Login system with localStorage persistence and automatic session synchronization across components.
+User Favorites ❤️: Multi-to-multi relationship allowing users to bookmark vehicles.
+Personalized Collection: A dedicated "My Favorites" page to view and manage bookmarked cars.
+Test Drive Booking:
+    Validation: Prevents past-date selection and enforces numeric-only phone formats.
+    Persistence: Bookings are appended to ./data/test_drives.txt for record-keeping.
 
-🛠️ Admin Capabilities
-    Live Dashboard: Instant statistics on total inventory count and asset valuation.
-    Inventory Management: Full CRUD (Create, Read, Update, Delete) suite for vehicle listings.
-    Data Persistence: Configured with H2 File-Based mode to ensure data survives server restarts.
+🛠️ Admin & Security
+Role-Based Access Control (RBAC): Distinct permissions for USER and ADMIN roles.
+Route Guarding: Protected routes using a ProtectedRoute component to intercept unauthorized access.
+Live Dashboard: Real-time inventory metrics including total unit count and total asset valuation.
+Inventory Suite: Secure CRUD operations (Create, Read, Update, Delete) accessible only to authenticated Admins.
 
-🚀 Tech Stack
+🛠️ Tech Stack
 Frontend:
-React 18 (Hooks, Router)
-Tailwind CSS (Modern styling)
-Axios Interceptors: Centralized API management for error handling and request decoration.
+React 18: Hooks (useState, useEffect), Router v6, and Outlet for nested layouts.
+Tailwind CSS: Modern utility-first styling with custom rounded-4xl aesthetics.
+Axios Interceptors: Centralized API management for handling authentication states and error responses.
 
 Backend:
-Spring Boot 3
-Spring Data JPA
-H2 Database (Configured for persistent file storage)
-Maven (Dependency management)
+Spring Boot 3: RESTful API architecture.
+Spring Data JPA: Complex Many-to-Many mapping for Users and Favorite cars.
+H2 Database: Persistent file-based mode (jdbc:h2:file:./data/sampledb).
+Initial Data: Automatic schema and data seeding via data.sql.
 
-🛠️ Quick Start
-1. Clone the Repository
-git clone https://github.com/your-username/your-repo-name.git
-cd car-platform-project
-
-2. Backend Setup (Spring Boot)
+🚀 Quick Start
+1. Backend Setup
 Ensure JDK 17+ is installed.
-Verify a data folder exists in the project root to store the database and logs.
 
-# Navigate to backend folder
+Check src/main/resources/application.properties to ensure the H2 file path is correct.
+
+Run the application:
 ./mvnw spring-boot:run
 
 API Base: http://localhost:8080
-H2 Console: http://localhost:8080/h2-console (JDBC URL: jdbc:h2:file:./data/sampledb)
 
-3. Frontend Setup (React)
+H2 Console: http://localhost:8080/h2-console
+
+2. Frontend Setup
 Navigate to the frontend folder.
+Install dependencies and start:
 
-# Install dependencies
 npm install
-# Start development server
 npm run dev
+
 Access: http://localhost:5173
 
 📂 Project Structure
 Plaintext
-├── backend/                 # Spring Boot Application
+├── backend/                  # Spring Boot Application
 │   ├── src/main/java/.../
-│   │   ├── controller/      # API Endpoints (Booking & Favorite Logic)
-│   │   ├── entity/          # JPA Entities (Car, User)
-│   │   └── repository/      # Data Access Layers
-│   └── data/                # Persistent H2 DB files & test_drives.txt
-└── frontend/                # React Application
+│   │   ├── controller/       # Auth, Car, and Favorite Controllers
+│   │   ├── entity/           # User & Car Entities (Many-to-Many)
+│   │   └── repository/
+│   │   └── service/
+│   └── data/                 # Persistent H2 files & test_drives.txt
+└── frontend/                 # React Application
     ├── src/
-    │   ├── components/      # UI Components (LoginModal, BookingForm)
-    │   ├── pages/           # View Layers (Inventory, CarDetail)
-    │   └── App.jsx          # Global Routing & State
+    │   ├── components/       # Navbar, ProtectedRoute, BookingForm
+    │   ├── pages/            # Inventory, CarDetail, LoginPage, FavoritesPage, AdminPage
+    │   └── api/              # axiosInstance.js (The "Command Center")
+
 📝 Roadmap
 [x] Core Vehicle CRUD operations
 
-[x] Responsive Detail Pages with modal interaction
-
 [x] Test Drive system with Date/Phone validation
 
-[x] H2 File-based persistence
+[x] User Login & Role-Based logic (USER/ADMIN)
 
-[x] User Login & Many-to-Many Favorite logic
+[x] Centralized Axios Interceptor for Auth handling
 
-[x] Refactor frontend with centralized Axios instance and interceptors.
+[x] ProtectedRoute implementation for secure navigation
 
-[x] Implement vehicle "Favorite" toggle logic on Inventory Page.
+[x] "My Favorites" personalized page
 
-[ ] Next: User Profile page to display "My Favorites" list
+[ ] Implement JWT (JSON Web Token) for stateless backend security
 
-💡 Developer Notes
-For testing the User/Favorite features, use the following default credentials:
+[ ] Image upload integration (AWS S3 or Cloudinary)
 
-Username: user
-Password: 123456
+💡 Developer Access (Test Credentials)
+User:
+Username: alice
+Password: al123456ice
+
+ADMIN:
+Username: admin
+Password: admin123ad

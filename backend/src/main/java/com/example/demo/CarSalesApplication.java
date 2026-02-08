@@ -18,6 +18,6 @@ public class CarSalesApplication {
     @CrossOrigin(origins = "http://localhost:5173")
     @GetMapping("/api/hello")
     public String hello() {
-        return "后端引擎已启动！";
+        return "Backend Started";
     }
 }

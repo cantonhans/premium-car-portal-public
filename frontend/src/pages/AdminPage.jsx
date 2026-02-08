@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { useNavigate } from 'react-router-dom' // 1. 引入路由跳转
 
 function AdminPage() {
     // 数据状态
@@ -12,14 +13,32 @@ function AdminPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [sortOrder, setSortOrder] = useState('none');
 
-    // 登录安全状态
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [password, setPassword] = useState('');
+    // 2. 删除原有的 password 和 isAuthenticated 状态
+    // 改为使用 isLoading 来处理检查权限时的短暂空白
+    const [isLoading, setIsLoading] = useState(true);
 
-    // --- 核心数据获取 ---
+    const navigate = useNavigate();
+
+    // --- 核心权限校验与数据获取 ---
+    useEffect(() => {
+        // A. 获取本地存储的用户信息（这就是你的令牌）
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        // B. 校验逻辑：后端是否给了这个用户 ADMIN 角色？
+        if (!user || user.role !== 'ADMIN') {
+            alert("⛔ ACCESS DENIED: You do not have permission to view this page.");
+            navigate('/'); // 踢回首页
+            return;
+        }
+
+        // C. 权限通过，开始加载数据
+        fetchData();
+        setIsLoading(false); // 取消加载状态，显示界面
+    }, [navigate]); // 依赖项：页面加载时执行
+
+    // --- 数据获取函数 ---
     const fetchData = async () => {
         try {
-            // 搜索逻辑联动
             const url = searchTerm
                 ? `http://localhost:8080/api/cars/search?keyword=${searchTerm}`
                 : 'http://localhost:8080/api/cars';
@@ -32,15 +51,16 @@ function AdminPage() {
         } catch (err) { console.error("Data Fetch Error:", err); }
     };
 
-    // 监听：登录成功、搜索输入时拉取数据（防抖）
+    // 监听搜索输入（防抖）
     useEffect(() => {
-        if (isAuthenticated) {
-            const delayDebounceFn = setTimeout(() => {
+        const delayDebounceFn = setTimeout(() => {
+            // 只有当不再加载中（即权限校验通过）才搜索
+            if (!isLoading) {
                 fetchData();
-            }, 300);
-            return () => clearTimeout(delayDebounceFn);
-        }
-    }, [isAuthenticated, searchTerm]);
+            }
+        }, 300);
+        return () => clearTimeout(delayDebounceFn);
+    }, [searchTerm, isLoading]);
 
     // 排序逻辑
     const sortedCars = [...cars].sort((a, b) => {
@@ -49,17 +69,7 @@ function AdminPage() {
         return 0;
     });
 
-    // --- 交互处理 ---
-    const handleLogin = (e) => {
-        e.preventDefault();
-        if (password === 'admin123') {
-            setIsAuthenticated(true);
-        } else {
-            alert("Invalid Password");
-            setPassword('');
-        }
-    };
-
+    // --- 增删改查操作 (保持不变) ---
     const handleAdd = async (e) => {
         e.preventDefault();
         try {
@@ -85,35 +95,12 @@ function AdminPage() {
         } catch (err) { alert("Update failed"); }
     };
 
-    // --- 视图：未授权登录界面 ---
-    if (!isAuthenticated) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-[80vh]">
-                <div className="bg-white p-12 rounded-[40px] shadow-2xl w-full max-w-md text-center border border-gray-50">
-                    <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <span className="text-4xl">🔐</span>
-                    </div>
-                    <h2 className="text-3xl font-black mb-2 tracking-tighter text-gray-900">ADMIN ACCESS</h2>
-                    <p className="text-gray-400 text-sm mb-8 font-bold">PLEASE ENTER SECURITY KEY</p>
-                    <form onSubmit={handleLogin} className="space-y-4">
-                        <input
-                            type="password"
-                            className="w-full p-5 bg-gray-50 rounded-2xl outline-none focus:ring-4 focus:ring-red-100 text-center text-2xl font-mono tracking-widest border border-gray-100"
-                            placeholder="••••••••"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            autoFocus
-                        />
-                        <button className="w-full bg-red-600 text-white font-black py-5 rounded-2xl hover:bg-black transition-all shadow-xl shadow-red-100 uppercase tracking-widest">
-                            Unlock System
-                        </button>
-                    </form>
-                </div>
-            </div>
-        );
+    // --- 3. 如果正在检查权限，显示加载中 ---
+    if (isLoading) {
+        return <div className="min-h-screen flex items-center justify-center font-bold text-gray-400">VERIFYING PERMISSIONS...</div>;
     }
 
-    // --- 视图：管理主界面 ---
+    // --- 视图：管理主界面 (删除了原来的 Lock 界面) ---
     return (
         <div className="max-w-6xl mx-auto py-10 px-4">
             {/* Header */}
@@ -122,10 +109,16 @@ function AdminPage() {
                     <h1 className="text-4xl font-black text-gray-900 uppercase italic tracking-tighter">Inventory Control</h1>
                     <div className="flex items-center gap-2 mt-1">
                         <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                        <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest">System Online / Authenticated</p>
+                        <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest">
+                            {/* 显示当前管理员名字 */}
+                            ADMIN: {JSON.parse(localStorage.getItem('user'))?.username}
+                        </p>
                     </div>
                 </div>
-                <button onClick={() => setIsAuthenticated(false)} className="px-6 py-2 bg-gray-100 text-gray-500 rounded-full font-black text-xs uppercase hover:bg-red-50 hover:text-red-600 transition-all">Lock Dashboard</button>
+                {/* 这里的 Logout 可以直接复用 Navbar，或者单纯只是个返回按钮 */}
+                <button onClick={() => navigate('/')} className="px-6 py-2 bg-gray-100 text-gray-500 rounded-full font-black text-xs uppercase hover:bg-black hover:text-white transition-all">
+                    Exit Dashboard
+                </button>
             </div>
 
             {/* Stats */}

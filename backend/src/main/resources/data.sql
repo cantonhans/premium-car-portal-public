@@ -14,3 +14,8 @@ INSERT INTO cars (brand, model, price, image_url) VALUES ('NIO', 'ET7', 69000, '
 INSERT INTO cars (brand, model, price, image_url) VALUES ('Ferrari', '296 GTB', 322986, 'https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=800&q=80');
 INSERT INTO cars (brand, model, price, image_url) VALUES ('Lamborghini', 'Urus', 233997, 'https://upload.wikimedia.org/wikipedia/commons/f/f1/Lamborghini_Urus_SE_DSC_8524.jpg');
 INSERT INTO cars (brand, model, price, image_url) VALUES ('JMEV', 'Sc01', 233997, 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/JMEV_01_001.jpg/330px-JMEV_01_001.jpg');
+
+-- 普通用户
+INSERT INTO users (username, password, role) VALUES ('alice', 'al123456ice', 'USER');
+-- 管理员
+INSERT INTO users (username, password, role) VALUES ('admin', 'admin123ad', 'ADMIN');
