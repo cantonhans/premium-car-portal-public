@@ -19,12 +19,11 @@ public class User {
     private String password;
 
     @ManyToMany(mappedBy = "favoritedBy")
-    @JsonIgnore // 防止获取用户时带出车辆列表导致无限递归
+    @JsonIgnore
     private Set<Car> favoriteCars = new HashSet<>();
 
-    private String role; // "USER" 或 "ADMIN"
+    private String role;
 
-    // 构造函数
     public User() {
     }
 
@@ -33,7 +32,6 @@ public class User {
         this.password = password;
     }
 
-    // Getter 和 Setter
     public Long getId() {
         return id;
     }

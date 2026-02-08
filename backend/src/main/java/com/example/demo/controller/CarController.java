@@ -3,7 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.entity.Car;
 import com.example.demo.entity.User;
 import com.example.demo.repository.CarRepository;
-import com.example.demo.repository.UserRepository; // 新增导入
+import com.example.demo.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,9 +26,8 @@ public class CarController {
     private CarRepository carRepository;
 
     @Autowired
-    private UserRepository userRepository; // 1. 注入用户仓库
+    private UserRepository userRepository; // Inject User Repository for data access
 
-    // --- 原有车辆接口 (保持不变) ---
     @GetMapping
     public List<Car> getAllCars() {
         return carRepository.findAll();
@@ -85,33 +84,37 @@ public class CarController {
         carRepository.deleteById(id);
     }
 
-    // --- 新增：收藏功能接口 ---
-
-    // 1. 切换收藏状态 (点赞/取消点赞)
+    /**
+     * 1. Toggle Favorite Status
+     * Switches between "liked" and "unliked" for a specific car and user.
+     */
     @PostMapping("/{carId}/favorite/{userId}")
     public ResponseEntity<?> toggleFavorite(@PathVariable Long carId, @PathVariable Long userId) {
         Car car = carRepository.findById(carId).orElseThrow(() -> new RuntimeException("Car not found"));
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
 
-        // 判断用户是否已经在收藏列表中
+        // Many-to-Many logic: Toggle relationship presence
         if (car.getFavoritedBy().contains(user)) {
-            car.getFavoritedBy().remove(user); // 移除
+            car.getFavoritedBy().remove(user);
         } else {
-            car.getFavoritedBy().add(user); // 添加
+            car.getFavoritedBy().add(user);
         }
 
-        carRepository.save(car); // 保存关系
+        carRepository.save(car);
         return ResponseEntity.ok("Favorite status updated");
     }
 
-    // 2. 获取特定用户的收藏列表 (用于“我的收藏”页面)
+    /**
+     * 2. Get User Favorites
+     * Retrieves the set of vehicles bookmarked by a specific user.
+     */
     @GetMapping("/favorites/{userId}")
     public ResponseEntity<Set<Car>> getUserFavorites(@PathVariable Long userId) {
         User user = userRepository.findById(userId).orElseThrow();
         return ResponseEntity.ok(user.getFavoriteCars());
     }
 
-    // --- 预约试驾功能 (保持不变) ---
+    // --- Test Drive Booking Functionality ---
     @PostMapping("/test-drive")
     public ResponseEntity<String> bookTestDrive(@RequestBody TestDriveRequest request) {
         String filePath = "./data/test_drives.txt";

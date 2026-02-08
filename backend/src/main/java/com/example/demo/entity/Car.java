@@ -17,17 +17,16 @@ public class Car {
     private Double price;
     private String imageUrl;
 
-    // --- 多对多关系核心配置 ---
+    // --- Core Configuration for Many-to-Many Relationship ---
     @ManyToMany
-    @JoinTable(name = "car_favorites", // 中间表的名字
-            joinColumns = @JoinColumn(name = "car_id"), // 本表ID
-            inverseJoinColumns = @JoinColumn(name = "user_id") // 对方ID
-    )
-    // 防止 JSON 序列化时，User 又去拿 Car，导致无限递归
+    @JoinTable(name = "car_favorites", joinColumns = @JoinColumn(name = "car_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
+    /**
+     * Prevents infinite recursion during JSON serialization.
+     * This stops the User object from re-fetching the Car collection,
+     * which would otherwise cause a StackOverflowError.
+     */
     @JsonIgnoreProperties("favoriteCars")
     private Set<User> favoritedBy = new HashSet<>();
-
-    // --- 手动 Getter/Setter (比 @Data 更安全) ---
 
     public Long getId() {
         return id;

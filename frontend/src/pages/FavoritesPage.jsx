@@ -14,10 +14,12 @@ function FavoritesPage() {
             return;
         }
 
-        // 调用刚才在 CarController 里写的获取收藏列表接口
+        /**
+             * Fetch user-specific bookmarks via the CarController.
+             * The backend returns a Set<Car>, which is parsed as a standard JS Array.
+             */
         api.get(`/cars/favorites/${user.id}`)
             .then(res => {
-                // 后端返回的是 Set<Car>，在 JS 里就是数组
                 setFavoriteCars(Object.values(res.data));
                 setLoading(false);
             })

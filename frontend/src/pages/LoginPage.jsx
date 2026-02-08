@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axiosInstance'; // 确保路径正确
+import api from '../api/axiosInstance';
 
 function LoginPage() {
     const [username, setUsername] = useState('');
@@ -13,27 +13,40 @@ function LoginPage() {
         setLoading(true);
 
         try {
-            // 1. 调用后端 AuthController 的 /login 接口
+            /**
+     * 1. Authentication Handshake
+     * Invokes the /auth/login endpoint on the backend with credentials.
+     */
             const response = await api.post('/auth/login', {
                 username: username,
                 password: password
             });
 
-            // 2. 登录成功：response.data 包含了 User 对象（带 ID）
-            // 将用户信息存入 localStorage 供全局使用
+            /**
+             * 2. Session Persistence
+             * Upon successful authentication, the backend returns the User object (including Role/ID).
+             * We persist this data in localStorage for cross-component access.
+             */
             localStorage.setItem('user', JSON.stringify(response.data));
 
-            console.log('✅ Login Successful:', response.data);
+            console.log('✅ Authentication Successful:', response.data);
 
-            // 3. 跳转回首页或展厅页
+            /**
+             * 3. Navigation & State Synchronization
+             * Redirects the user to the gallery while forcing a window reload
+             * to ensure global components (like the Navbar) detect the new session state.
+             */
             navigate('/');
-
-            // 强制刷新一下页面，让 Navbar 等组件感知到 localStorage 的变化
             window.location.reload();
+
         } catch (error) {
-            // 拦截器已经处理了部分错误，这里可以做特定 UI 反馈
-            console.error('❌ Login Failed:', error);
-            alert("Invalid username or password.");
+            /**
+             * Error Handling:
+             * While the interceptor handles global errors, we provide specific 
+             * UI feedback for invalid credentials here.
+             */
+            console.error('❌ Authentication Failed:', error);
+            alert("Invalid credentials. Please verify your username and password.");
         } finally {
             setLoading(false);
         }

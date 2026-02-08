@@ -3,8 +3,8 @@ import InventoryPage from './pages/InventoryPage';
 import AdminPage from './pages/AdminPage';
 import CarDetailPage from './pages/CarDetailPage';
 import LoginPage from './pages/LoginPage';
-import FavoritesPage from './pages/FavoritesPage'; // 预留收藏页
-import Navbar from './components/Navbar'; // 引入你的新导航栏
+import FavoritesPage from './pages/FavoritesPage';
+import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -14,15 +14,18 @@ function App() {
         <Navbar />
         <div className="pt-4">
           <Routes>
-            {/* --- 1. 公开路由：任何人都能访问 --- */}
+            {/* --- 1. Public Routes: Accessible to all visitors --- */}
             <Route path="/" element={<InventoryPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/car/:id" element={<CarDetailPage />} />
 
-            {/* --- 2. 受保护路由：必须登录才能访问 --- */}
+            {/* --- 2. Protected Routes: Authentication Required --- */}
+            {/* Routes nested within <ProtectedRoute /> are guarded. 
+                They require a valid user session to be rendered.
+            */}
             <Route element={<ProtectedRoute />}>
               <Route path="/favorites" element={<FavoritesPage />} />
-              {/* 你未来可以把任何“个人中心”相关的页面都放这里 */}
+              {/* Future scalability: Add user profile or order history routes here */}
             </Route>
             <Route element={<ProtectedRoute adminOnly={true} />}>
               <Route path="/admin" element={<AdminPage />} />

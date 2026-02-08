@@ -16,15 +16,18 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User loginUser) {
-        // 1. 查找用户
+        // 1. Locate user by username
         return userRepository.findByUsername(loginUser.getUsername())
-                // 2. 简单的明文密码比对 (生产环境请用 BCrypt)
+                // 2. Simple plaintext password comparison
+                // NOTE: Use BCrypt for production-level security
                 .filter(user -> user.getPassword().equals(loginUser.getPassword()))
-                .map(user -> ResponseEntity.ok(user)) // 3. 密码正确，返回完整用户信息(含ID)
-                .orElse(ResponseEntity.status(401).build()); // 4. 失败返回 401
+                // 3. Authentication success: return full user object (including ID and Role)
+                .map(user -> ResponseEntity.ok(user))
+                // 4. Authentication failed: return 401 Unauthorized
+                .orElse(ResponseEntity.status(401).build());
     }
 
-    // 可选：简单的注册接口（方便你测试）
+    // Optional: Simple registration endpoint for testing purposes
     @PostMapping("/register")
     public User register(@RequestBody User user) {
         return userRepository.save(user);

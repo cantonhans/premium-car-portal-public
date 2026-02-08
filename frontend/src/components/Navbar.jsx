@@ -5,7 +5,10 @@ function Navbar() {
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
 
-    // 初始加载时从 localStorage 获取用户信息
+    /**
+     * 1. Persistence Check
+     * Retrieve user session from localStorage on initial component mount.
+     */
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
         if (storedUser) {
@@ -13,20 +16,23 @@ function Navbar() {
         }
     }, []);
 
-    // 注销逻辑
+    /**
+     * 2. Sign-out Logic
+     * Clears session data and synchronizes application state.
+     */
     const handleLogout = () => {
-        localStorage.removeItem('user'); // 清除缓存
+        localStorage.removeItem('user'); // Clear persistent storage
         setUser(null);
         alert("Logged out successfully!");
-        navigate('/'); // 跳回首页
-        window.location.reload(); // 刷新以同步状态
+        navigate('/'); // Redirect to homepage
+        window.location.reload(); // Force refresh to reset global state
     };
 
     return (
         <nav className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
             <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
 
-                {/* 1. Logo 区域 */}
+                {/* Brand Logo Section */}
                 <Link to="/" className="flex items-center gap-2">
                     <span className="text-2xl">🏎️</span>
                     <span className="text-xl font-black tracking-tighter text-gray-900 uppercase">
@@ -34,16 +40,16 @@ function Navbar() {
                     </span>
                 </Link>
 
-                {/* 2. 中间导航链接 */}
+                {/* Primary Navigation Links */}
                 <div className="hidden md:flex items-center gap-8">
                     <Link to="/" className="text-sm font-bold text-gray-600 hover:text-blue-600 transition-colors">GALLERY</Link>
-                    {/* 只有登录后才显示“我的收藏” */}
+                    {/* Conditional Rendering: Show "My Favorites" only if authenticated */}
                     {user && (
                         <Link to="/favorites" className="text-sm font-bold text-gray-600 hover:text-blue-600 transition-colors">
                             MY FAVORITES ❤️
                         </Link>
                     )}
-                    {/* 只有管理员才显示 Management */}
+                    {/* Role-Based Access: Show "Management" for ADMIN users only */}
                     {user && user.role === 'ADMIN' && (
                         <Link to="/admin" className="text-sm font-bold text-red-500 hover:text-red-700">
                             MANAGEMENT 🛠️
@@ -51,7 +57,7 @@ function Navbar() {
                     )}
                 </div>
 
-                {/* 3. 用户状态区域 */}
+                {/* User Authentication Status Area */}
                 <div className="flex items-center gap-4">
                     {user ? (
                         <div className="flex items-center gap-4">

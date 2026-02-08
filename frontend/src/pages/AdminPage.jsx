@@ -3,58 +3,62 @@ import axios from 'axios'
 import { useNavigate } from 'react-router-dom' // 1. 引入路由跳转
 
 function AdminPage() {
-    // 数据状态
+    // --- State Management: Inventory & Analytics ---
     const [cars, setCars] = useState([]);
     const [stats, setStats] = useState({ totalCount: 0, totalValue: 0 });
     const [newCar, setNewCar] = useState({ brand: '', model: '', price: '', imageUrl: '' });
     const [editingCar, setEditingCar] = useState(null);
 
-    // 搜索与排序状态
+    // --- UI State: Filtering & Sorting ---
     const [searchTerm, setSearchTerm] = useState('');
     const [sortOrder, setSortOrder] = useState('none');
 
-    // 2. 删除原有的 password 和 isAuthenticated 状态
-    // 改为使用 isLoading 来处理检查权限时的短暂空白
+    // Permission loading state to prevent UI flickering during auth check
     const [isLoading, setIsLoading] = useState(true);
 
     const navigate = useNavigate();
 
-    // --- 核心权限校验与数据获取 ---
+    // --- Lifecycle: Authentication Guard & Initial Data Fetch ---
     useEffect(() => {
-        // A. 获取本地存储的用户信息（这就是你的令牌）
+        // A. Extract user session from local storage
         const user = JSON.parse(localStorage.getItem('user'));
 
-        // B. 校验逻辑：后端是否给了这个用户 ADMIN 角色？
+        // B. Authorization Logic: Verify ADMIN role assigned by backend
         if (!user || user.role !== 'ADMIN') {
             alert("⛔ ACCESS DENIED: You do not have permission to view this page.");
-            navigate('/'); // 踢回首页
+            navigate('/'); // Redirect unauthorized users to home
             return;
         }
 
-        // C. 权限通过，开始加载数据
+        // C. Authorization Success: Proceed to fetch secure data
         fetchData();
-        setIsLoading(false); // 取消加载状态，显示界面
-    }, [navigate]); // 依赖项：页面加载时执行
+        setIsLoading(false);
+    }, [navigate]);
 
-    // --- 数据获取函数 ---
+    // --- Data Service: Fetching Inventory & Statistics ---
     const fetchData = async () => {
         try {
+            // Dynamic URL generation based on search criteria
             const url = searchTerm
                 ? `http://localhost:8080/api/cars/search?keyword=${searchTerm}`
                 : 'http://localhost:8080/api/cars';
 
-            const resCars = await axios.get(url);
-            const resStats = await axios.get('http://localhost:8080/api/cars/stats');
+            const [resCars, resStats] = await Promise.all([
+                axios.get(url),
+                axios.get('http://localhost:8080/api/cars/stats')
+            ]);
 
             setCars(resCars.data);
             setStats(resStats.data);
-        } catch (err) { console.error("Data Fetch Error:", err); }
+        } catch (err) {
+            console.error("Data Synchronization Error:", err);
+        }
     };
 
-    // 监听搜索输入（防抖）
+    // --- Search Debouncing: Optimizing API calls ---
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
-            // 只有当不再加载中（即权限校验通过）才搜索
+            // Trigger fetch only after auth check passes
             if (!isLoading) {
                 fetchData();
             }
@@ -62,21 +66,21 @@ function AdminPage() {
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm, isLoading]);
 
-    // 排序逻辑
+    // --- Computed State: Sorting Logic ---
     const sortedCars = [...cars].sort((a, b) => {
         if (sortOrder === 'price-asc') return a.price - b.price;
         if (sortOrder === 'price-desc') return b.price - a.price;
         return 0;
     });
 
-    // --- 增删改查操作 (保持不变) ---
+    // --- CRUD Operations: Inventory Management ---
     const handleAdd = async (e) => {
         e.preventDefault();
         try {
             await axios.post('http://localhost:8080/api/cars', newCar);
             setNewCar({ brand: '', model: '', price: '', imageUrl: '' });
             fetchData();
-        } catch (err) { alert("Add failed"); }
+        } catch (err) { alert("Operation failed: Unable to add vehicle."); }
     };
 
     const handleDelete = async (id) => {
@@ -92,30 +96,29 @@ function AdminPage() {
             await axios.put(`http://localhost:8080/api/cars/${editingCar.id}`, editingCar);
             setEditingCar(null);
             fetchData();
-        } catch (err) { alert("Update failed"); }
+        } catch (err) { alert("Operation failed: Unable to update vehicle."); }
     };
 
-    // --- 3. 如果正在检查权限，显示加载中 ---
+    // --- Auth View: Permission Verification Indicator ---
     if (isLoading) {
-        return <div className="min-h-screen flex items-center justify-center font-bold text-gray-400">VERIFYING PERMISSIONS...</div>;
+        return <div className="min-h-screen flex items-center justify-center font-bold text-gray-400 italic">VERIFYING PERMISSIONS...</div>;
     }
 
-    // --- 视图：管理主界面 (删除了原来的 Lock 界面) ---
+    // --- Main Admin Dashboard View ---
     return (
         <div className="max-w-6xl mx-auto py-10 px-4">
-            {/* Header */}
+            {/* Header Section */}
             <div className="flex justify-between items-center mb-10">
                 <div>
                     <h1 className="text-4xl font-black text-gray-900 uppercase italic tracking-tighter">Inventory Control</h1>
                     <div className="flex items-center gap-2 mt-1">
                         <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                         <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest">
-                            {/* 显示当前管理员名字 */}
+                            {/* Display current authenticated administrator */}
                             ADMIN: {JSON.parse(localStorage.getItem('user'))?.username}
                         </p>
                     </div>
                 </div>
-                {/* 这里的 Logout 可以直接复用 Navbar，或者单纯只是个返回按钮 */}
                 <button onClick={() => navigate('/')} className="px-6 py-2 bg-gray-100 text-gray-500 rounded-full font-black text-xs uppercase hover:bg-black hover:text-white transition-all">
                     Exit Dashboard
                 </button>

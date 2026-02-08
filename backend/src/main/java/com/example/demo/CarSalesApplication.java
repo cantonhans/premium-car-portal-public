@@ -7,14 +7,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootApplication
-@RestController // 1. 添加这个注解，让这个类具备处理 Web 请求的能力
+@RestController // 1. Enables this class to handle RESTful web requests
 public class CarSalesApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(CarSalesApplication.class, args);
     }
 
-    // 2. 将测试接口直接放在这里
+    /**
+     * 2. Health Check / Connectivity Test Endpoint
+     * Allowed origins restricted to local development frontend (Vite/React)
+     */
     @CrossOrigin(origins = "http://localhost:5173")
     @GetMapping("/api/hello")
     public String hello() {

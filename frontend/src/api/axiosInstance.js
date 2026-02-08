@@ -1,21 +1,24 @@
 import axios from 'axios';
 
-// 1. 创建实例
+// 1. Create Axios Instance
 const api = axios.create({
-    baseURL: 'http://localhost:8080/api', // 以后请求只需写 '/cars'
+    baseURL: 'http://localhost:8080/api',
     timeout: 8000,
     headers: {
         'Content-Type': 'application/json'
     }
 });
 
-// 2. 请求拦截器 (Request Interceptor)
+/**
+ * 2. Request Interceptor
+ * Automatically attaches user credentials to every outgoing request.
+ */
 api.interceptors.request.use(
     (config) => {
-        // 场景：如果本地存了用户信息，每次请求都带上用户的 ID 或 Token
+        // Retrieve user context from localStorage (Session persistence)
         const user = JSON.parse(localStorage.getItem('user'));
         if (user && user.id) {
-            // 可以在自定义 Header 中携带，或者作为参数（取决于后端设计）
+            // Inject User-Id into custom headers for backend authorization
             config.headers['User-Id'] = user.id;
         }
         console.log('🚀 Sending Request:', config.url);
@@ -26,16 +29,19 @@ api.interceptors.request.use(
     }
 );
 
-// 3. 响应拦截器 (Response Interceptor)
+/**
+ * 3. Response Interceptor
+ * Centralized handling for data extraction and global error management.
+ */
 api.interceptors.response.use(
     (response) => {
-        // 如果后端返回的数据包裹在多层里面，可以在这里脱壳
-        // 比如后端返回 { status: 200, data: [...] }，这里直接返回 response.data
+        // Data unwrapping can be performed here if the backend uses a custom envelope
+        // e.g., mapping { status: 200, data: [...] } directly to the data array
         console.log('✅ Response Received:', response.status);
         return response;
     },
     (error) => {
-        // 统一错误处理
+        // Global error handling strategy
         if (error.response) {
             switch (error.response.status) {
                 case 401:

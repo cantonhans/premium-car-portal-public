@@ -6,13 +6,23 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface CarRepository extends JpaRepository<Car, Long> {
-    // 自动生成 SQL: WHERE LOWER(brand) LIKE %keyword% OR LOWER(model) LIKE %keyword%
+    /**
+     * * Generates SQL: WHERE LOWER(brand) LIKE %keyword% OR LOWER(model) LIKE
+     * %keyword%
+     * Enables fuzzy search for both brand and model, ignoring case sensitivity.
+     */
     List<Car> findByBrandContainingIgnoreCaseOrModelContainingIgnoreCase(String brand, String model);
 
-    // 💡 新增：获取所有不重复的品牌列表
+    /**
+     * * Retrieve a list of all unique brands in the database.
+     * Used for populating category filters in the UI.
+     */
     @Query("SELECT DISTINCT c.brand FROM Car c")
     List<String> findDistinctBrands();
 
-    // 💡 新增：按品牌精确查询（用于分类筛选）
+    /**
+     * * Precise filtering by brand name.
+     * Used for categorical sorting on the inventory page.
+     */
     List<Car> findByBrandIgnoreCase(String brand);
 }
